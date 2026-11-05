@@ -17,6 +17,8 @@ English | [中文](README.zh.md)
 
 The Electron shell offers plugins no restart IPC (`app.relaunch()` is main-process only), so the restart is orchestrated at the OS level from the Host process. No DSH source modifications are needed.
 
+The navigation icon is registered into the shell’s own `settings.section.icon` slot (DSH 0.2.2+), keyed by the same section id — no label markup, stylesheet override, or DOM probing. On older shells that predate that slot the section still works and simply keeps the shell’s fallback gear.
+
 ## Install
 
 ### From GitHub (one command)

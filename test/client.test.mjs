@@ -68,26 +68,46 @@ const ctx = {
 exports.apply(ctx);
 assert.ok(effects.includes("dsh-app-restart: dictionaries"), "dictionaries registered via effect");
 assert.ok(effects.includes("dsh-app-restart: settings section"), "section injected via effect");
-assert.equal(injectCalls.length, 1);
-assert.equal(injectCalls[0].slotName, "settings.section");
-const entry = injectCalls[0].registerFactory();
-const registration = registrations.at(-1);
-assert.equal(registration.options.name, "settings.section");
-assert.equal(registration.options.id, "app-restart");
-assert.equal(registration.options.order, 100);
-const labelElement = registration.options.label();
-assert.ok(React.isValidElement(labelElement), "label is a react element (glyph + text)");
-assert.equal(labelElement.props.className, "dar-navlabel", "label carries the nav marker class");
-let labelTree;
+assert.ok(effects.includes("dsh-app-restart: settings nav icon"), "nav icon injected via effect");
+assert.equal(injectCalls.length, 2, "section + icon slot injections");
+const iconInject = injectCalls.find((c) => c.slotName === "settings.section.icon");
+const sectionInject = injectCalls.find((c) => c.slotName === "settings.section");
+assert.ok(iconInject, "icon slot is the shell-owned settings.section.icon");
+assert.ok(sectionInject, "section slot injected");
+
+// icon registration keys on the same id as the section, so the shell matches them
+iconInject.registerFactory();
+const iconRegistration = registrations.find((r) => r.options.name === "settings.section.icon");
+assert.ok(iconRegistration, "icon registered");
+assert.equal(iconRegistration.options.id, "app-restart", "icon id matches the section id");
+let iconTree;
 await act(async () => {
-  labelTree = TestRenderer.create(labelElement);
+  iconTree = TestRenderer.create(React.createElement(iconRegistration.component, { size: 16, active: false }));
 });
-const glyph = labelTree.root.findByType("svg");
+const glyph = iconTree.root.findByType("svg");
 assert.equal(glyph.props.viewBox, "0 0 16 16", "glyph is a 16x16 svg");
+assert.equal(glyph.props.width, 16, "glyph honours the slot size prop");
+assert.equal(glyph.props.height, 16, "glyph honours the slot size prop");
+assert.equal(glyph.props.stroke, "currentColor", "glyph inherits the row colour");
+assert.ok(glyph.props["data-dsh-app-restart-icon"] !== undefined, "glyph is identifiable in the DOM");
 assert.equal(glyph.findAllByType("polyline").length, 1, "glyph has the arrowhead polyline");
 assert.equal(glyph.findAllByType("path").length, 1, "glyph has the circular-arc path");
-const labelText = labelTree.root.findByType("span").props.children.filter((c) => typeof c === "string").join("");
-assert.equal(labelText, activeLang === "zh" ? "应用重启" : "Restart App", "label text localized");
+
+// a different slot size is respected (the slot contract passes size)
+let bigIconTree;
+await act(async () => {
+  bigIconTree = TestRenderer.create(React.createElement(iconRegistration.component, { size: 20, active: true }));
+});
+assert.equal(bigIconTree.root.findByType("svg").props.width, 20, "size prop respected");
+
+// the section label is plain localized text again (the icon is a slot, not label markup)
+sectionInject.registerFactory();
+const registration = registrations.find((r) => r.options.name === "settings.section");
+assert.equal(registration.options.id, "app-restart");
+assert.equal(registration.options.order, 100);
+const labelValue = registration.options.label();
+assert.equal(typeof labelValue, "string", "label is a plain string");
+assert.equal(labelValue, activeLang === "zh" ? "应用重启" : "Restart App", "label text localized");
 
 // ---- component interaction flow ----
 const requests = [];
