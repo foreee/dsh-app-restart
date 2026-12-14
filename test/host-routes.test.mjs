@@ -1,5 +1,5 @@
 import assert from "node:assert/strict";
-import { apply, ROUTES, publicPlan } from "../lib/index.js";
+import { apply, ROUTES, publicPlan, routeAuth } from "../lib/index.js";
 
 // ---- fake cordis context ----
 const registered = [];
@@ -40,6 +40,15 @@ assert.deepEqual(effects, ["dsh-app-restart: routes"]);
 
 const status = registered.find((r) => r.path === ROUTES.status);
 const restart = registered.find((r) => r.path === ROUTES.restart);
+
+// DSH >= 0.2.2-rc.2 defaults a registration to authenticated; these routes keep
+// the pre-0.2.2 loopback-only behaviour through an explicit policy.
+assert.equal(typeof status.auth, "function", "status declares an auth policy");
+assert.equal(typeof restart.auth, "function", "restart declares an auth policy");
+assert.equal(status.auth({ socket: { remoteAddress: "127.0.0.1" }, headers: { host: "127.0.0.1:19387" } }), "anonymous", "loopback admitted");
+assert.equal(restart.auth({ socket: { remoteAddress: "192.168.1.5" }, headers: { host: "192.168.1.5:19387" } }), "deny", "LAN refused at the routing layer");
+assert.equal(restart.auth({ socket: { remoteAddress: "127.0.0.1" }, headers: { host: "127.0.0.1:19387", origin: "https://evil.example" } }), "deny", "cross-origin refused at the routing layer");
+assert.equal(routeAuth({ socket: { remoteAddress: "127.0.0.1" }, headers: { host: "localhost:19387" } }), "anonymous", "exported policy matches registration");
 
 /** Fake req/res pair; returns { status, body }. */
 async function call(route, req) {

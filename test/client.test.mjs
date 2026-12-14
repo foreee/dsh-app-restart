@@ -4,6 +4,9 @@ import { createRequire } from "node:module";
 import React from "./react-env/node_modules/react/index.js";
 import TestRenderer, { act } from "./react-env/node_modules/react-test-renderer/index.js";
 
+// React 19 requires the act environment flag; the runtime ships React 19.3.
+globalThis.IS_REACT_ACT_ENVIRONMENT = true;
+
 const nodeRequire = createRequire(import.meta.url);
 const react = await import("./react-env/node_modules/react/index.js");
 

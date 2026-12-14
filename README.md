@@ -67,13 +67,17 @@ Both sit behind a loopback-only trust fence (loopback socket **and** loopback Ho
 
 The plugin refuses to run against a development Electron checkout (no `app.asar` beside the executable, or the generic `com.github.Electron` bundle id) — a stray relaunch of the generic Electron binary would not boot DSH anyway.
 
+## DSH version support
+
+`engines.dsh` declares `>=0.2.2-rc.1 <0.3.0-0 || >=0.3.0-rc.1 <0.4.0-0`. The route registrations state an explicit `auth` policy: DSH 0.2.2-rc.2 and later default a `webServer.register` route to authenticated, so the plugin admits loopback requests as `anonymous` (the same loopback fence the handlers apply) and denies everything else at the routing layer. The settings section and its navigation glyph use the `settings.section` and `settings.section.icon` slots, and the client bundle runs on React 19.
+
 ## Development
 
 The client half (`lib/client.js`) is a hand-written `window.__ModuleLoader__` bundle — the same shape tsdown emits for official client plugins — so no build step is required; edit and reinstall.
 
 ```sh
 # one-time test setup (kept out of the plugin manifest on purpose)
-npm i react@18.3.1 react-dom@18.3.1 react-test-renderer@18.3.1 --prefix test/react-env --cache test/react-env/.npm-cache
+npm i react@19.3.1 react-dom@19.3.1 react-test-renderer@19.3.1 --prefix test/react-env --cache test/react-env/.npm-cache
 
 node test/plan.test.mjs        # plan builder + trust fence
 node test/client.test.mjs      # browser bundle: registration + interaction flow

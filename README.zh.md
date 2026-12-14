@@ -67,13 +67,17 @@ pnpm add "file:/插件目录的绝对路径"   # 或上面的 GitHub 地址
 
 插件会拒绝在开发版 Electron 检出（可执行文件旁没有 `app.asar`，或 bundle id 为通用的 `com.github.Electron`）上工作 —— 重启一个通用 Electron 二进制并不能启动 DSH。
 
+## DSH 版本支持
+
+`engines.dsh` 声明 `>=0.2.2-rc.1 <0.3.0-0 || >=0.3.0-rc.1 <0.4.0-0`。路由注册显式声明 `auth` 策略：DSH 0.2.2-rc.2 起 `webServer.register` 默认要求认证，因此插件把回环请求按 `anonymous` 放行（与处理函数内的回环围栏一致），其余请求在路由层直接 `deny`。设置分区与其导航图标分别使用 `settings.section` 与 `settings.section.icon` 槽位，客户端 bundle 运行在 React 19 上。
+
 ## 开发
 
 客户端半边（`lib/client.js`）是手写的 `window.__ModuleLoader__` bundle —— 与官方客户端插件经 tsdown 产出的形态一致 —— 因此无需构建步骤；改完重新安装即可。
 
 ```sh
 # 一次性测试环境（刻意不进插件 manifest）
-npm i react@18.3.1 react-dom@18.3.1 react-test-renderer@18.3.1 --prefix test/react-env --cache test/react-env/.npm-cache
+npm i react@19.3.1 react-dom@19.3.1 react-test-renderer@19.3.1 --prefix test/react-env --cache test/react-env/.npm-cache
 
 node test/plan.test.mjs        # 重启计划构建 + 信任围栏
 node test/client.test.mjs      # 浏览器端 bundle：注册 + 交互流程
