@@ -69,7 +69,7 @@ pnpm add "file:/插件目录的绝对路径"   # 或上面的 GitHub 地址
 
 ## DSH 版本支持
 
-`engines.dsh` 声明 `>=0.2.2-rc.1 <0.3.0-0 || >=0.3.0-rc.1 <0.4.0-0`。路由注册显式声明 `auth` 策略：DSH 0.2.2-rc.2 起 `webServer.register` 默认要求认证，因此插件把回环请求按 `anonymous` 放行（与处理函数内的回环围栏一致），其余请求在路由层直接 `deny`。设置分区与其导航图标分别使用 `settings.section` 与 `settings.section.icon` 槽位，客户端 bundle 运行在 React 19 上。
+`engines.dsh` 声明 `>=0.2.2-rc.1 <0.3.0-0 || >=0.3.0-rc.1 <0.4.0-0 || >=0.4.0-rc.1 <0.5.0-0`。路由注册显式声明 `auth` 策略：DSH 0.2.2-rc.2 起 `webServer.register` 默认要求认证，因此插件把回环请求按 `anonymous` 放行（与处理函数内的回环围栏一致），其余请求在路由层直接 `deny`。设置分区与其导航图标分别使用 `settings.section` 与 `settings.section.icon` 槽位，客户端 bundle 运行在 React 19 上。
 
 ## 开发
 

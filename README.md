@@ -69,7 +69,7 @@ The plugin refuses to run against a development Electron checkout (no `app.asar`
 
 ## DSH version support
 
-`engines.dsh` declares `>=0.2.2-rc.1 <0.3.0-0 || >=0.3.0-rc.1 <0.4.0-0`. The route registrations state an explicit `auth` policy: DSH 0.2.2-rc.2 and later default a `webServer.register` route to authenticated, so the plugin admits loopback requests as `anonymous` (the same loopback fence the handlers apply) and denies everything else at the routing layer. The settings section and its navigation glyph use the `settings.section` and `settings.section.icon` slots, and the client bundle runs on React 19.
+`engines.dsh` declares `>=0.2.2-rc.1 <0.3.0-0 || >=0.3.0-rc.1 <0.4.0-0 || >=0.4.0-rc.1 <0.5.0-0`. The route registrations state an explicit `auth` policy: DSH 0.2.2-rc.2 and later default a `webServer.register` route to authenticated, so the plugin admits loopback requests as `anonymous` (the same loopback fence the handlers apply) and denies everything else at the routing layer. The settings section and its navigation glyph use the `settings.section` and `settings.section.icon` slots, and the client bundle runs on React 19.
 
 ## Development
 
